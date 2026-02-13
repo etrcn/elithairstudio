@@ -3,13 +3,14 @@ import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import Calendar from './components/Calendar';
 import TimeSlots from './components/TimeSlots';
-import { SERVICES, GALLERY_IMAGES } from './constants';
-import { Service } from './types';
+import { SERVICES, GALLERY_IMAGES, HAIRDRESSERS } from './constants';
+import { Service, Hairdresser } from './types';
 
 const App: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedTime, setSelectedTime] = useState('');
   const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [selectedHairdresser, setSelectedHairdresser] = useState<Hairdresser | null>(null);
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -22,6 +23,7 @@ const App: React.FC = () => {
       setShowConfirmation(false);
       setSelectedTime('');
       setSelectedService(null);
+      setSelectedHairdresser(null);
       setCustomerName('');
       setCustomerEmail('');
       setCustomerPhone('');
@@ -53,9 +55,9 @@ const App: React.FC = () => {
 
       {/* Hero Section */}
       <header className="relative h-[80vh] flex items-center justify-center overflow-hidden">
-        <img 
-          src="https://picsum.photos/id/119/1920/1080" 
-          alt="Salon Hero" 
+        <img
+          src="https://picsum.photos/id/119/1920/1080"
+          alt="Salon Hero"
           className="absolute inset-0 w-full h-full object-cover brightness-50"
         />
         <div className="relative text-center text-white px-6 max-w-4xl">
@@ -84,12 +86,12 @@ const App: React.FC = () => {
             <h2 className="text-4xl md:text-5xl font-serif font-bold text-blue-950">Öffnungszeiten</h2>
             <div className="w-16 h-1 bg-blue-950 mx-auto mt-6"></div>
           </div>
-          
+
           <div className="bg-stone-50 rounded-3xl p-8 md:p-12 shadow-sm border border-stone-100">
             <div className="grid gap-4">
               {openingHours.map((item) => (
-                <div 
-                  key={item.day} 
+                <div
+                  key={item.day}
                   className={`flex justify-between items-center py-4 border-b border-stone-200 last:border-0 ${item.closed ? 'opacity-50' : ''}`}
                 >
                   <span className="font-serif text-xl font-bold text-blue-950">{item.day}</span>
@@ -120,7 +122,7 @@ const App: React.FC = () => {
                 <span className="text-blue-950 font-serif font-bold">ab {s.price}€</span>
               </div>
               <p className="text-stone-500 mb-6 text-sm leading-relaxed">{s.description}</p>
-              <button 
+              <button
                 onClick={() => {
                   setSelectedService(s);
                   const el = document.getElementById('booking');
@@ -149,10 +151,10 @@ const App: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
             {GALLERY_IMAGES.map((img, i) => (
               <div key={i} className={`relative overflow-hidden rounded-2xl ${i === 0 ? 'md:col-span-2 md:row-span-2 h-[400px] md:h-[624px]' : 'h-[200px] md:h-[300px]'}`}>
-                <img 
-                  src={img.url} 
-                  alt={img.title} 
-                  className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" 
+                <img
+                  src={img.url}
+                  alt={img.title}
+                  className="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-blue-950/60 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end p-6">
                   <span className="text-white font-medium text-lg">{img.title}</span>
@@ -186,8 +188,8 @@ const App: React.FC = () => {
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-widest text-stone-400 mb-2 ml-1">Gewählte Leistung</label>
                       <div className={inputWrapperClasses}>
-                        <select 
-                          value={selectedService?.id || ''} 
+                        <select
+                          value={selectedService?.id || ''}
                           onChange={(e) => setSelectedService(SERVICES.find(s => s.id === e.target.value) || null)}
                           className={inputClasses}
                           required
@@ -201,19 +203,35 @@ const App: React.FC = () => {
                       </div>
                     </div>
                     <div>
+                      <label className="block text-xs font-bold uppercase tracking-widest text-stone-400 mb-2 ml-1">Friseur</label>
+                      <div className={inputWrapperClasses}>
+                        <select
+                          value={selectedHairdresser?.id || ''}
+                          onChange={(e) => setSelectedHairdresser(HAIRDRESSERS.find(h => h.id === e.target.value) || null)}
+                          className={inputClasses}
+                        >
+                          <option value="">Beliebig</option>
+                          {HAIRDRESSERS.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+                        </select>
+                        <div className={selectIconClasses}>
+                          <i className="fas fa-chevron-down text-xs"></i>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
                       <label className="block text-xs font-bold uppercase tracking-widest text-stone-400 mb-2 ml-1">Vor- & Nachname</label>
                       <div className={inputWrapperClasses}>
-                        <input 
-                          type="text" 
-                          placeholder="Maximilian Muster" 
+                        <input
+                          type="text"
+                          placeholder="Maximilian Muster"
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
-                          className={inputClasses} 
-                          required 
+                          className={inputClasses}
+                          required
                         />
-                        <button 
-                          type="button" 
-                          onClick={() => handleClear(setCustomerName)} 
+                        <button
+                          type="button"
+                          onClick={() => handleClear(setCustomerName)}
                           className={clearButtonClasses}
                           disabled={!customerName}
                         >
@@ -226,17 +244,17 @@ const App: React.FC = () => {
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-widest text-stone-400 mb-2 ml-1">E-Mail Adresse</label>
                       <div className={inputWrapperClasses}>
-                        <input 
-                          type="email" 
-                          placeholder="max@beispiel.de" 
+                        <input
+                          type="email"
+                          placeholder="max@beispiel.de"
                           value={customerEmail}
                           onChange={(e) => setCustomerEmail(e.target.value)}
-                          className={inputClasses} 
-                          required 
+                          className={inputClasses}
+                          required
                         />
-                        <button 
-                          type="button" 
-                          onClick={() => handleClear(setCustomerEmail)} 
+                        <button
+                          type="button"
+                          onClick={() => handleClear(setCustomerEmail)}
                           className={clearButtonClasses}
                           disabled={!customerEmail}
                         >
@@ -247,17 +265,17 @@ const App: React.FC = () => {
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-widest text-stone-400 mb-2 ml-1">Telefonnummer</label>
                       <div className={inputWrapperClasses}>
-                        <input 
-                          type="tel" 
-                          placeholder="+49 123 456789" 
+                        <input
+                          type="tel"
+                          placeholder="+49 123 456789"
                           value={customerPhone}
                           onChange={(e) => setCustomerPhone(e.target.value)}
-                          className={inputClasses} 
-                          required 
+                          className={inputClasses}
+                          required
                         />
-                        <button 
-                          type="button" 
-                          onClick={() => handleClear(setCustomerPhone)} 
+                        <button
+                          type="button"
+                          onClick={() => handleClear(setCustomerPhone)}
                           className={clearButtonClasses}
                           disabled={!customerPhone}
                         >
@@ -288,9 +306,10 @@ const App: React.FC = () => {
               <p className="text-stone-500 mb-8">
                 Vielen Dank! Wir haben deinen Termin am <br />
                 <strong>{selectedDate.toLocaleDateString('de-DE')} um {selectedTime} Uhr</strong> <br />
+                {selectedHairdresser && <span>bei <strong>{selectedHairdresser.name}</strong><br /></span>}
                 reserviert. Eine Bestätigung wurde an deine E-Mail gesendet.
               </p>
-              <button 
+              <button
                 onClick={() => setShowConfirmation(false)}
                 className="bg-blue-950 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-900 transition-all"
               >
