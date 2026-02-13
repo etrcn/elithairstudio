@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import Calendar from './components/Calendar';
 import TimeSlots from './components/TimeSlots';
+import HairdresserSelection from './components/HairdresserSelection';
 import { SERVICES, GALLERY_IMAGES, HAIRDRESSERS } from './constants';
 import { Service, Hairdresser } from './types';
 
@@ -178,10 +179,17 @@ const App: React.FC = () => {
           </div>
 
           <div className="lg:col-span-8 space-y-8">
-            <TimeSlots selectedTime={selectedTime} onTimeChange={setSelectedTime} />
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-100 h-full">
+              <TimeSlots selectedTime={selectedTime} onTimeChange={setSelectedTime} />
 
-            {selectedTime && (
-              <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-100 animate-fade-in">
+              <HairdresserSelection
+                selectedHairdresser={selectedHairdresser}
+                onHairdresserChange={setSelectedHairdresser}
+              />
+
+              <hr className="my-8 border-stone-100" />
+
+              <div className={`transition-all duration-500 ${!selectedTime || !selectedHairdresser ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
                 <h3 className="font-serif text-2xl font-bold mb-6 text-blue-950">Buchungsdetails</h3>
                 <form onSubmit={handleBooking} className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-4">
@@ -193,25 +201,10 @@ const App: React.FC = () => {
                           onChange={(e) => setSelectedService(SERVICES.find(s => s.id === e.target.value) || null)}
                           className={inputClasses}
                           required
+                          disabled={!selectedTime || !selectedHairdresser}
                         >
                           <option value="">Wähle eine Leistung...</option>
                           {SERVICES.map(s => <option key={s.id} value={s.id}>{s.name} ({s.price}€)</option>)}
-                        </select>
-                        <div className={selectIconClasses}>
-                          <i className="fas fa-chevron-down text-xs"></i>
-                        </div>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-widest text-stone-400 mb-2 ml-1">Friseur</label>
-                      <div className={inputWrapperClasses}>
-                        <select
-                          value={selectedHairdresser?.id || ''}
-                          onChange={(e) => setSelectedHairdresser(HAIRDRESSERS.find(h => h.id === e.target.value) || null)}
-                          className={inputClasses}
-                        >
-                          <option value="">Beliebig</option>
-                          {HAIRDRESSERS.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
                         </select>
                         <div className={selectIconClasses}>
                           <i className="fas fa-chevron-down text-xs"></i>
@@ -228,12 +221,13 @@ const App: React.FC = () => {
                           onChange={(e) => setCustomerName(e.target.value)}
                           className={inputClasses}
                           required
+                          disabled={!selectedTime || !selectedHairdresser}
                         />
                         <button
                           type="button"
                           onClick={() => handleClear(setCustomerName)}
                           className={clearButtonClasses}
-                          disabled={!customerName}
+                          disabled={!customerName || !selectedTime || !selectedHairdresser}
                         >
                           <i className="fas fa-times-circle"></i>
                         </button>
@@ -251,12 +245,13 @@ const App: React.FC = () => {
                           onChange={(e) => setCustomerEmail(e.target.value)}
                           className={inputClasses}
                           required
+                          disabled={!selectedTime || !selectedHairdresser}
                         />
                         <button
                           type="button"
                           onClick={() => handleClear(setCustomerEmail)}
                           className={clearButtonClasses}
-                          disabled={!customerEmail}
+                          disabled={!customerEmail || !selectedTime || !selectedHairdresser}
                         >
                           <i className="fas fa-times-circle"></i>
                         </button>
@@ -272,12 +267,13 @@ const App: React.FC = () => {
                           onChange={(e) => setCustomerPhone(e.target.value)}
                           className={inputClasses}
                           required
+                          disabled={!selectedTime || !selectedHairdresser}
                         />
                         <button
                           type="button"
                           onClick={() => handleClear(setCustomerPhone)}
                           className={clearButtonClasses}
-                          disabled={!customerPhone}
+                          disabled={!customerPhone || !selectedTime || !selectedHairdresser}
                         >
                           <i className="fas fa-times-circle"></i>
                         </button>
@@ -285,14 +281,14 @@ const App: React.FC = () => {
                     </div>
                   </div>
                   <div className="md:col-span-2 pt-6">
-                    <button type="submit" className="w-full bg-blue-950 text-white py-4 rounded-xl font-bold hover:bg-blue-900 transition-all flex items-center justify-center space-x-2 shadow-lg shadow-blue-950/10">
+                    <button type="submit" disabled={!selectedTime || !selectedHairdresser} className="w-full bg-blue-950 text-white py-4 rounded-xl font-bold hover:bg-blue-900 transition-all flex items-center justify-center space-x-2 shadow-lg shadow-blue-950/10 disabled:opacity-50 disabled:cursor-not-allowed">
                       <span>Termin verbindlich buchen</span>
                       <i className="fas fa-check"></i>
                     </button>
                   </div>
                 </form>
               </div>
-            )}
+            </div>
           </div>
         </div>
 
